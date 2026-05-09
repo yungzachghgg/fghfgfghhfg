@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmeTV - Video Chat</title>
+    <link href="css/common.c454ef45.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a2e;
+            color: white;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Header */
+        .chat-header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-section img {
+            height: 40px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Video Section */
+        .video-section {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 10px;
+            background: #0f0f1e;
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .connection-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-dot.searching {
+            background: #ff9800;
+        }
+
+        .status-dot.disconnected {
+            background: #f44336;
+        }
+
+        .placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: #666;
+        }
+
+        .placeholder-icon {
+            font-size: 80px;
+        }
+
+        .placeholder-text {
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        /* Controls */
+        .controls {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 80px;
+            height: 80px;
+            font-size: 32px;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-stop {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-mic, .btn-camera {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-mic.off, .btn-camera.off {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: #f44336;
+            color: #f44336;
+        }
+
+        .control-label {
+            position: absolute;
+            bottom: -25px;
+            font-size: 12px;
+            white-space: nowrap;
+            color: #999;
+        }
+
+        /* Chat Messages */
+        .chat-messages {
+            position: absolute;
+            bottom: 100px;
+            left: 20px;
+            width: 300px;
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 50;
+        }
+
+        .message {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .message-sender {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .message-text {
+            font-size: 14px;
+            color: white;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            gap: 20px;
+        }
+
+        .loading-overlay.hidden {
+            display: none;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .video-section {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+
+            .chat-messages {
+                width: calc(100% - 40px);
+                max-height: 200px;
+            }
+
+            .controls {
+                padding: 15px;
+                gap: 10px;
+            }
+
+            .control-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+
+            .btn-next {
+                width: 70px;
+                height: 70px;
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="logo-section">
+                <img src="images/omegle-alternative-logo.svg" alt="OmeTV">
+            </div>
+            <div class="user-info">
+                <span class="user-name" id="userName">Guest</span>
+                <button class="btn-logout" onclick="logout()">Exit Chat</button>
+            </div>
+        </div>
+
+        <!-- Video Section -->
+        <div class="video-section">
+            <!-- Your Video -->
+            <div class="video-container">
+                <video id="localVideo" autoplay muted playsinline></video>
+                <div class="video-label">You</div>
+                <div class="connection-status">
+                    <div class="status-dot" id="localStatus"></div>
+                    <span>Camera Active</span>
+                </div>
+            </div>
+
+            <!-- Stranger Video -->
+            <div class="video-container">
+                <video id="remoteVideo" autoplay playsinline></video>
+                <div class="video-label">Stranger</div>
+                <div class="connection-status">
+                    <div class="status-dot searching" id="remoteStatus"></div>
+                    <span id="remoteStatusText">Searching...</span>
+                </div>
+                <div class="placeholder" id="remotePlaceholder">
+                    <div class="placeholder-icon">👤</div>
+                    <div class="placeholder-text">Looking for someone...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="control-btn btn-mic" id="btnMic" onclick="toggleMic()" title="Toggle Microphone">
+                🎤
+                <span class="control-label">Mic</span>
+            </button>
+            <button class="control-btn btn-camera" id="btnCamera" onclick="toggleCamera()" title="Toggle Camera">
+                📹
+                <span class="control-label">Camera</span>
+            </button>
+            <button class="control-btn btn-next" onclick="nextPerson()" title="Next Person">
+                ⏭️
+            </button>
+            <button class="control-btn btn-stop" onclick="stopChat()" title="Stop Chat">
+                ⏹️
+                <span class="control-label">Stop</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Initializing camera...</div>
+    </div>
+
+    <script>
+        let localStream = null;
+        let remoteStream = null;
+        let isMicOn = true;
+        let isCameraOn = true;
+        let isConnected = false;
+        let searchInterval = null;
+
+        // Check if user is logged in
+        const currentUser = localStorage.getItem('ometv_current_user');
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        } else {
+            const user = JSON.parse(currentUser);
+            document.getElementById('userName').textContent = user.fullname;
+        }
+
+        // Initialize camera on load
+        window.addEventListener('load', async () => {
+            await initializeCamera();
+            startSearching();
+        });
+
+        async function initializeCamera() {
+            try {
+                // Request camera and microphone access
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: true
+                });
+
+                // Display local video
+                const localVideo = document.getElementById('localVideo');
+                localVideo.srcObject = localStream;
+
+                // Hide loading overlay
+                document.getElementById('loadingOverlay').classList.add('hidden');
+
+                console.log('Camera initialized successfully');
+            } catch (error) {
+                console.error('Error accessing camera:', error);
+                alert('Unable to access camera and microphone. Please grant permissions and try again.');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function startSearching() {
+            const remoteStatus = document.getElementById('remoteStatus');
+            const remoteStatusText = document.getElementById('remoteStatusText');
+            const remotePlaceholder = document.getElementById('remotePlaceholder');
+
+            remoteStatus.className = 'status-dot searching';
+            remoteStatusText.textContent = 'Searching...';
+            remotePlaceholder.style.display = 'flex';
+
+            // Simulate finding a person after 2-5 seconds
+            const delay = Math.random() * 3000 + 2000;
+            setTimeout(() => {
+                connectToStranger();
+            }, delay);
+        }
+
+        function connectToStranger() {
+            const remoteStatus = document.getElementById('remoteStatus');
+            const remoteStatusText = document.getElementById('remoteStatusText');
+            const remotePlaceholder = document.getElementById('remotePlaceholder');
+            const remoteVideo = document.getElementById('remoteVideo');
+
+            // Simulate connection
+            isConnected = true;
+            remoteStatus.className = 'status-dot';
+            remoteStatusText.textContent = 'Connected';
+            remotePlaceholder.style.display = 'none';
+
+            // Create a simulated remote video stream (mirror of local for demo)
+            // In production, this would be the actual peer's video stream
+            simulateRemoteVideo();
+
+            // Show connection message
+            addMessage('System', 'Connected to a stranger!');
+
+            // Simulate stranger messages
+            setTimeout(() => {
+                addMessage('Stranger', 'Hi there! 👋');
+            }, 2000);
+
+            setTimeout(() => {
+                addMessage('Stranger', 'Where are you from?');
+            }, 5000);
+        }
+
+        function simulateRemoteVideo() {
+            // For demo purposes, we'll create a canvas that shows a simulated video
+            // In production, this would be replaced with WebRTC peer connection
+            const remoteVideo = document.getElementById('remoteVideo');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = 640;
+            canvas.height = 480;
+
+            // Create a gradient background
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+
+            function drawFrame() {
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Add some animated elements to simulate video
+                const time = Date.now() / 1000;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                for (let i = 0; i < 5; i++) {
+                    const x = (Math.sin(time + i) * 0.5 + 0.5) * canvas.width;
+                    const y = (Math.cos(time + i * 0.7) * 0.5 + 0.5) * canvas.height;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 50, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Add text
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 30px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Simulated Stranger Video', canvas.width / 2, canvas.height / 2);
+                ctx.font = '16px Arial';
+                ctx.fillText('(In production, this would be real peer video)', canvas.width / 2, canvas.height / 2 + 40);
+
+                requestAnimationFrame(drawFrame);
+            }
+
+            drawFrame();
+
+            // Convert canvas to video stream
+            const stream = canvas.captureStream(30);
+            remoteVideo.srcObject = stream;
+        }
+
+        function toggleMic() {
+            const btnMic = document.getElementById('btnMic');
+            isMicOn = !isMicOn;
+
+            if (localStream) {
+                localStream.getAudioTracks().forEach(track => {
+                    track.enabled = isMicOn;
+                });
+            }
+
+            if (isMicOn) {
+                btnMic.classList.remove('off');
+                btnMic.textContent = '🎤';
+            } else {
+                btnMic.classList.add('off');
+                btnMic.textContent = '🔇';
+            }
+        }
+
+        function toggleCamera() {
+            const btnCamera = document.getElementById('btnCamera');
+            isCameraOn = !isCameraOn;
+
+            if (localStream) {
+                localStream.getVideoTracks().forEach(track => {
+                    track.enabled = isCameraOn;
+                });
+            }
+
+            if (isCameraOn) {
+                btnCamera.classList.remove('off');
+                btnCamera.textContent = '📹';
+            } else {
+                btnCamera.classList.add('off');
+                btnCamera.textContent = '📷';
+            }
+        }
+
+        function nextPerson() {
+            // Disconnect current stranger
+            if (isConnected) {
+                addMessage('System', 'Disconnected. Looking for someone new...');
+                isConnected = false;
+                
+                const remoteVideo = document.getElementById('remoteVideo');
+                remoteVideo.srcObject = null;
+                
+                // Clear messages
+                document.getElementById('chatMessages').innerHTML = '';
+            }
+
+            // Start searching again
+            startSearching();
+        }
+
+        function stopChat() {
+            if (confirm('Are you sure you want to stop the chat?')) {
+                cleanup();
+                window.location.href = 'index.html';
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to exit?')) {
+                cleanup();
+                window.location.href = 'index.html';
+            }
+        }
+
+        function cleanup() {
+            // Stop all tracks
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+            if (remoteStream) {
+                remoteStream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        function addMessage(sender, text) {
+            const chatMessages = document.getElementById('chatMessages');
+            const message = document.createElement('div');
+            message.className = 'message';
+            message.innerHTML = `
+                <div class="message-sender">${sender}</div>
+                <div class="message-text">${text}</div>
+            `;
+            chatMessages.appendChild(message);
+
+            // Auto scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Remove old messages if too many
+            if (chatMessages.children.length > 10) {
+                chatMessages.removeChild(chatMessages.firstChild);
+            }
+        }
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', cleanup);
+    </script>
+</body>
+</html>
+

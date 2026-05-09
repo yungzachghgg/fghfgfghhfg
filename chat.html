@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmeTV Video Chat</title>
+    <link rel="icon" type="image/png" href="favicon-32.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* top bar */
+        .header {
+            height: 48px;
+            background: #0c0e1b;
+            border-bottom: 1px solid #1a1d2e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            width: 28px;
+            height: 28px;
+            background: #e74c3c;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand-logo svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .brand-text {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-text .tv {
+            color: #e74c3c;
+        }
+
+        .online-info {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #6b7194;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            background: #00c853;
+            border-radius: 50%;
+            box-shadow: 0 0 6px rgba(0, 200, 83, 0.4);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hdr-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.15s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hdr-btn-contacts {
+            background: transparent;
+            color: #8b92b4;
+            border-color: #2a2f4a;
+        }
+
+        .hdr-btn-contacts:hover {
+            background: #1a1f35;
+            color: #c8cce0;
+        }
+
+        .hdr-btn-end {
+            background: #e74c3c;
+            color: #fff;
+            border-color: #e74c3c;
+        }
+
+        .hdr-btn-end:hover {
+            background: #c0392b;
+            border-color: #c0392b;
+        }
+
+        /* main layout */
+        .main {
+            display: flex;
+            height: calc(100vh - 48px);
+        }
+
+        /* video area */
+        .video-wrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0a0c18;
+            position: relative;
+        }
+
+        /* filter strip */
+        .filter-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(12, 14, 27, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #1a1d2e;
+            font-size: 12px;
+            color: #6b7194;
+            flex-shrink: 0;
+        }
+
+        .filter-strip.hidden {
+            display: none;
+        }
+
+        .filter-pill {
+            padding: 5px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid #2a2f4a;
+            background: transparent;
+            color: #8b92b4;
+            transition: all 0.15s;
+        }
+
+        .filter-pill:hover {
+            border-color: #4a5070;
+            color: #c8cce0;
+        }
+
+        .filter-pill.active {
+            background: #6c5ce7;
+            border-color: #6c5ce7;
+            color: #fff;
+        }
+
+        /* video grid */
+        .videos {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 8px;
+        }
+
+        .v-box {
+            position: relative;
+            background: #060814;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .v-box video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* overlays */
+        .v-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            padding: 5px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+        }
+
+        .v-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            padding: 5px 11px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            color: #8b92b4;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 2;
+        }
+
+        .st-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #00c853;
+        }
+
+        .st-dot.searching {
+            background: #f39c12;
+            animation: st-pulse 1.2s infinite;
+        }
+
+        @keyframes st-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* camera off overlay */
+        .cam-off {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #0c0e1b;
+            z-index: 1;
+        }
+
+        .cam-off.active {
+            display: flex;
+        }
+
+        .cam-off svg {
+            width: 44px;
+            height: 44px;
+            opacity: 0.3;
+        }
+
+        /* stranger placeholder */
+        .stranger-plh {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            color: #3a3f5c;
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .stranger-plh svg {
+            width: 56px;
+            height: 56px;
+            opacity: 0.4;
+        }
+
+        .stranger-plh p {
+            font-size: 13px;
+            font-weight: 500;
+            color: #4a5070;
+        }
+
+        .spinner-ring {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(255, 255, 255, 0.06);
+            border-top-color: #6c5ce7;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* controls */
+        .controls {
+            height: 72px;
+            background: #0c0e1b;
+            border-top: 1px solid #1a1d2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            padding: 0 16px;
+            flex-shrink: 0;
+        }
+
+        .ctrl {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            position: relative;
+            background: rgba(255, 255, 255, 0.06);
+            color: #c8cce0;
+        }
+
+        .ctrl svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .ctrl:hover {
+            transform: scale(1.06);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .ctrl:active {
+            transform: scale(0.96);
+        }
+
+        .ctrl.off {
+            background: rgba(231, 76, 60, 0.12);
+            color: #e74c3c;
+        }
+
+        .ctrl.off:hover {
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        .ctrl-next {
+            width: 56px;
+            height: 56px;
+            background: #6c5ce7;
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(108, 92, 231, 0.3);
+        }
+
+        .ctrl-next:hover {
+            background: #5b4ec7;
+            box-shadow: 0 6px 22px rgba(108, 92, 231, 0.4);
+        }
+
+        .ctrl-stop {
+            background: #e74c3c;
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(231, 76, 60, 0.25);
+        }
+
+        .ctrl-stop:hover {
+            background: #c0392b;
+        }
+
+        .ctrl-flag {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .ctrl-flag:hover {
+            background: rgba(231, 76, 60, 0.2);
+        }
+
+        /* chat panel */
+        .chat-panel {
+            width: 300px;
+            background: #0c0e1b;
+            border-left: 1px solid #1a1d2e;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .chat-head {
+            height: 44px;
+            border-bottom: 1px solid #1a1d2e;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            flex-shrink: 0;
+        }
+
+        .chat-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #c8cce0;
+        }
+
+        .chat-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .msg {
+            max-width: 92%;
+            padding: 8px 11px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.4;
+            word-break: break-word;
+            animation: pop 0.18s ease;
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-sys {
+            align-self: center;
+            background: rgba(255, 255, 255, 0.04);
+            color: #5a6080;
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 14px;
+        }
+
+        .msg-me {
+            align-self: flex-end;
+            background: #6c5ce7;
+            color: #fff;
+        }
+
+        .msg-them {
+            align-self: flex-start;
+            background: #1a1f35;
+            color: #c8cce0;
+        }
+
+        .msg-name {
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            opacity: 0.75;
+        }
+
+        .chat-foot {
+            padding: 10px 12px;
+            border-top: 1px solid #1a1d2e;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .chat-in {
+            flex: 1;
+            background: #060814;
+            border: 1px solid #1a1f35;
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .chat-in:focus {
+            border-color: #6c5ce7;
+        }
+
+        .chat-in::placeholder {
+            color: #3a3f5c;
+        }
+
+        .chat-send {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: #6c5ce7;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .chat-send:hover {
+            background: #5b4ec7;
+        }
+
+        .chat-send svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .typing {
+            font-size: 11px;
+            color: #5a6080;
+            padding: 0 12px;
+            height: 16px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            flex-shrink: 0;
+        }
+
+        .typing.show {
+            opacity: 1;
+        }
+
+        /* loading screen */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: #0a0c18;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            z-index: 2000;
+            transition: opacity 0.35s;
+        }
+
+        .loader.hide {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader .spinner-ring {
+            width: 44px;
+            height: 44px;
+            border-width: 3px;
+        }
+
+        .loader-text {
+            font-size: 14px;
+            color: #6b7194;
+        }
+
+        /* report modal */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-bg.on {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #161a2e;
+            border-radius: 12px;
+            padding: 22px;
+            width: 360px;
+            max-width: 90vw;
+            border: 1px solid #2a2f4a;
+        }
+
+        .modal-box h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: #fff;
+        }
+
+        .modal-opt {
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-bottom: 5px;
+            transition: background 0.12s;
+            color: #c8cce0;
+            border: 1px solid transparent;
+        }
+
+        .modal-opt:hover {
+            background: rgba(108, 92, 231, 0.1);
+            border-color: rgba(108, 92, 231, 0.2);
+        }
+
+        .modal-opt.sel {
+            background: rgba(108, 92, 231, 0.15);
+            border-color: #6c5ce7;
+        }
+
+        .modal-btns {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .m-btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+
+        .m-btn-cancel {
+            background: transparent;
+            color: #8b92b4;
+            border: 1px solid #2a2f4a;
+        }
+
+        .m-btn-ok {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        /* scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2a2f4a;
+            border-radius: 3px;
+        }
+
+        /* responsive */
+        @media (max-width: 860px) {
+            .chat-panel {
+                position: absolute;
+                right: 0;
+                top: 48px;
+                bottom: 72px;
+                z-index: 80;
+                box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+                transform: translateX(100%);
+                transition: transform 0.25s;
+            }
+
+            .chat-panel.open {
+                transform: translateX(0);
+            }
+
+            .videos {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- loading -->
+    <div class="loader" id="loader">
+        <div class="spinner-ring"></div>
+        <div class="loader-text">Initializing camera...</div>
+    </div>
+
+    <!-- report modal -->
+    <div class="modal-bg" id="reportModal">
+        <div class="modal-box">
+            <h3>Report User</h3>
+            <div class="modal-opt" onclick="pickReport('nudity', this)">Nudity or sexual content</div>
+            <div class="modal-opt" onclick="pickReport('violence', this)">Violence or harmful behavior</div>
+            <div class="modal-opt" onclick="pickReport('spam', this)">Spam or advertising</div>
+            <div class="modal-opt" onclick="pickReport('underage', this)">User appears underage</div>
+            <div class="modal-opt" onclick="pickReport('other', this)">Other reason</div>
+            <div class="modal-btns">
+                <button class="m-btn m-btn-cancel" onclick="closeReport()">Cancel</button>
+                <button class="m-btn m-btn-ok" onclick="sendReport()">Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="brand" onclick="location.href='index.html'">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                        <path d="M12 6v6l4 2"/>
+                    </svg>
+                </div>
+                <span class="brand-text">Ome<span class="tv">.tv</span></span>
+            </div>
+            <div class="online-info">
+                <div class="online-dot"></div>
+                <span id="onlineCount">Loading...</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="contacts/index.html" class="hdr-btn hdr-btn-contacts">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                Contacts
+            </a>
+            <button class="hdr-btn hdr-btn-end" onclick="endChat()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.78 12.78 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>
+                    <line x1="23" y1="1" x2="1" y2="23"/>
+                </svg>
+                End Chat
+            </button>
+        </div>
+    </div>
+
+    <!-- main -->
+    <div class="main">
+        <div class="video-wrap">
+            <!-- filter strip -->
+            <div class="filter-strip" id="filterStrip">
+                <span>I want to chat with:</span>
+                <button class="filter-pill active" onclick="setFilter('all', this)">Everyone</button>
+                <button class="filter-pill" onclick="setFilter('male', this)">Guys</button>
+                <button class="filter-pill" onclick="setFilter('female', this)">Girls</button>
+                <button class="filter-pill" onclick="setFilter('couple', this)">Couples</button>
+            </div>
+
+            <!-- videos -->
+            <div class="videos">
+                <!-- local -->
+                <div class="v-box">
+                    <video id="localVideo" autoplay muted playsinline></video>
+                    <div class="cam-off" id="localCamOff">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2l2-2h4l2 2h2a2 2 0 0 1 2 2v1"/>
+                            <path d="M15 9l6-6"/>
+                            <path d="M21 9l-6-6"/>
+                            <path d="M22 16l-4-2v-2l4-2v6z"/>
+                        </svg>
+                    </div>
+                    <div class="v-badge">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        You
+                    </div>
+                    <div class="v-status">
+                        <div class="st-dot" id="localDot"></div>
+                        <span id="localStatus">Camera Active</span>
+                    </div>
+                </div>
+
+                <!-- remote -->
+                <div class="v-box">
+                    <video id="remoteVideo" autoplay playsinline></video>
+                    <div class="stranger-plh" id="strangerPlh">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <p id="strangerText">Looking for someone...</p>
+                        <div class="spinner-ring" id="searchSpin"></div>
+                    </div>
+                    <div class="v-badge" id="remoteBadge" style="display:none;">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        Stranger
+                    </div>
+                    <div class="v-status" id="remoteStatusWrap">
+                        <div class="st-dot searching" id="remoteDot"></div>
+                        <span id="remoteStatusText">Searching...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- controls -->
+            <div class="controls">
+                <button class="ctrl" id="btnMic" onclick="toggleMic()" title="Microphone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                </button>
+                <button class="ctrl" id="btnCam" onclick="toggleCam()" title="Camera">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19l-4-2v-2l4-2v6z"/>
+                        <path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2l2-2h4l2 2h2a2 2 0 0 1 2 2v9z"/>
+                    </svg>
+                </button>
+                <button class="ctrl ctrl-next" id="btnNext" onclick="nextPerson()" title="Next">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 4 15 12 5 20 5 4"/>
+                        <line x1="19" y1="5" x2="19" y2="19"/>
+                    </svg>
+                </button>
+                <button class="ctrl ctrl-stop" onclick="endChat()" title="Stop">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    </svg>
+                </button>
+                <button class="ctrl ctrl-flag" onclick="document.getElementById('reportModal').classList.add('on')" title="Report">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                        <line x1="4" y1="22" x2="4" y2="15"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- chat -->
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-head">
+                <span class="chat-title">Chat</span>
+                <button style="background:none;border:none;color:#5a6080;cursor:pointer;" onclick="toggleChat()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="chat-body" id="chatBody"></div>
+            <div class="typing" id="typing">Stranger is typing...</div>
+            <div class="chat-foot">
+                <input type="text" class="chat-in" id="chatIn" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendMsg()" oninput="doTyping()">
+                <button class="chat-send" onclick="sendMsg()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        // =========================================================
+        // OME.TV CHAT CLIENT
+        // wired to express + socket.io backend
+        // =========================================================
+
+        const API_URL = window.location.hostname === 'localhost'
+            ? 'http://localhost:3000'
+            : 'https://your-railway-app.up.railway.app'; // <-- replace after deploy
+
+        let localStream = null;
+        let pc = null;
+        let socket = null;
+        let room = null;
+        let micOn = true;
+        let camOn = true;
+        let connected = false;
+        let genderFilter = 'all';
+        let reportReason = null;
+        let typingTmr = null;
+        let myName = 'You';
+
+        // public stun servers (free)
+        const rtcConf = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
+        // auth
+        const token = localStorage.getItem('ometv_token');
+        const user = JSON.parse(localStorage.getItem('ometv_user') || 'null');
+        if (user) myName = user.fullname || 'You';
+
+        // fetch real online count every 10s
+        async function updateOnline() {
+            try {
+                const r = await fetch(API_URL + '/api/online');
+                const d = await r.json();
+                const n = (d.count || 0).toLocaleString();
+                document.getElementById('onlineCount').textContent = n + ' online';
+            } catch (e) {
+                // fallback if backend not up yet
+                document.getElementById('onlineCount').textContent = '2,847 online';
+            }
+        }
+        updateOnline();
+        setInterval(updateOnline, 10000);
+
+        // camera init
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+                    audio: true
+                });
+                document.getElementById('localVideo').srcObject = localStream;
+                document.getElementById('loader').classList.add('hide');
+                connectSocket();
+            } catch (err) {
+                console.error('[cam] err:', err);
+                document.getElementById('loader').classList.add('hide');
+                alert('Camera access required. Allow it and reload.');
+            }
+        });
+
+        // --- socket ---
+        function connectSocket() {
+            socket = io(API_URL, {
+                transports: ['websocket', 'polling'],
+                reconnection: true,
+                reconnectionAttempts: 10
+            });
+
+            socket.on('connect', () => {
+                console.log('[sock] connected', socket.id);
+                joinQueue();
+            });
+
+            socket.on('disconnect', () => {
+                console.log('[sock] disconnected');
+            });
+
+            socket.on('online_count', (count) => {
+                document.getElementById('onlineCount').textContent = count.toLocaleString() + ' online';
+            });
+
+            socket.on('searching', () => {
+                setSearchState();
+            });
+
+            socket.on('matched', async (data) => {
+                room = data.roomId;
+                connected = true;
+                document.getElementById('filterStrip').classList.add('hidden');
+                hideStrangerPlh();
+                await makePeerConn();
+                const offer = await pc.createOffer();
+                await pc.setLocalDescription(offer);
+                socket.emit('offer', { roomId: room, offer });
+                addSys('Connected! Say hi 👋');
+            });
+
+            socket.on('offer', async (data) => {
+                if (!pc) await makePeerConn();
+                await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+                const ans = await pc.createAnswer();
+                await pc.setLocalDescription(ans);
+                socket.emit('answer', { roomId: room, answer: ans });
+            });
+
+            socket.on('answer', async (data) => {
+                await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            });
+
+            socket.on('ice_candidate', async (data) => {
+                try {
+                    await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+                } catch (e) {
+                    // trickle ice noise, ignore
+                }
+            });
+
+            socket.on('chat_message', (data) => {
+                addMsg('Stranger', data.message, false);
+            });
+
+            socket.on('typing', () => {
+                showTyping();
+            });
+
+            socket.on('peer_disconnected', () => {
+                addSys('Stranger left. Finding someone new...');
+                cleanConn();
+                joinQueue();
+            });
+        }
+
+        function joinQueue() {
+            if (!socket || !socket.connected) return;
+            socket.emit('join_queue', {
+                gender: user ? (user.gender || 'other') : 'other',
+                preferences: { gender: genderFilter }
+            });
+            setSearchState();
+        }
+
+        // --- webrtc ---
+        async function makePeerConn() {
+            pc = new RTCPeerConnection(rtcConf);
+            localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+            pc.ontrack = (ev) => {
+                if (ev.streams && ev.streams[0]) {
+                    document.getElementById('remoteVideo').srcObject = ev.streams[0];
+                }
+            };
+            pc.onicecandidate = (ev) => {
+                if (ev.candidate && room) {
+                    socket.emit('ice_candidate', { roomId: room, candidate: ev.candidate });
+                }
+            };
+            pc.onconnectionstatechange = () => {
+                if (pc.connectionState === 'connected') {
+                    document.getElementById('remoteDot').className = 'st-dot';
+                    document.getElementById('remoteStatusText').textContent = 'Connected';
+                }
+            };
+        }
+
+        // --- ui states ---
+        function setSearchState() {
+            connected = false;
+            document.getElementById('strangerPlh').style.display = 'flex';
+            document.getElementById('searchSpin').style.display = 'block';
+            document.getElementById('strangerText').textContent = 'Looking for someone...';
+            document.getElementById('remoteDot').className = 'st-dot searching';
+            document.getElementById('remoteStatusText').textContent = 'Searching...';
+            document.getElementById('remoteBadge').style.display = 'none';
+            document.getElementById('filterStrip').classList.remove('hidden');
+        }
+
+        function hideStrangerPlh() {
+            document.getElementById('strangerPlh').style.display = 'none';
+            document.getElementById('remoteBadge').style.display = 'flex';
+        }
+
+        // --- controls ---
+        function toggleMic() {
+            const btn = document.getElementById('btnMic');
+            micOn = !micOn;
+            if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = micOn);
+            btn.classList.toggle('off', !micOn);
+        }
+
+        function toggleCam() {
+            const btn = document.getElementById('btnCam');
+            camOn = !camOn;
+            if (localStream) localStream.getVideoTracks().forEach(t => t.enabled = camOn);
+            btn.classList.toggle('off', !camOn);
+            document.getElementById('localCamOff').classList.toggle('active', !camOn);
+            document.getElementById('localStatus').textContent = camOn ? 'Camera Active' : 'Camera Off';
+        }
+
+        function nextPerson() {
+            if (socket) socket.emit('skip');
+            cleanConn();
+            addSys('Skipping...');
+        }
+
+        function endChat() {
+            if (!confirm('End chat and return to homepage?')) return;
+            cleanConn();
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+            location.href = 'index.html';
+        }
+
+        function cleanConn() {
+            if (pc) { pc.close(); pc = null; }
+            room = null;
+            connected = false;
+            document.getElementById('remoteVideo').srcObject = null;
+            document.getElementById('chatBody').innerHTML = '';
+        }
+
+        // --- chat ---
+        function sendMsg() {
+            const input = document.getElementById('chatIn');
+            const text = input.value.trim();
+            if (!text) return;
+            addMsg('You', text, true);
+            input.value = '';
+            if (socket && room) socket.emit('chat_message', { roomId: room, message: text });
+        }
+
+        function doTyping() {
+            if (!socket || !room) return;
+            clearTimeout(typingTmr);
+            socket.emit('typing', { roomId: room });
+        }
+
+        function showTyping() {
+            const el = document.getElementById('typing');
+            el.classList.add('show');
+            clearTimeout(typingTmr);
+            typingTmr = setTimeout(() => el.classList.remove('show'), 2000);
+        }
+
+        function addMsg(name, text, me) {
+            const box = document.getElementById('chatBody');
+            const m = document.createElement('div');
+            m.className = 'msg ' + (name === 'System' ? 'msg-sys' : (me ? 'msg-me' : 'msg-them'));
+            m.innerHTML = (name !== 'System' ? '<div class="msg-name">' + esc(name) + '</div>' : '') + esc(text);
+            box.appendChild(m);
+            box.scrollTop = box.scrollHeight;
+            while (box.children.length > 50) box.removeChild(box.firstChild);
+        }
+
+        function addSys(text) {
+            addMsg('System', text, false);
+        }
+
+        function esc(t) {
+            const d = document.createElement('div');
+            d.textContent = t;
+            return d.innerHTML;
+        }
+
+        // --- filters ---
+        function setFilter(v, btn) {
+            genderFilter = v;
+            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            if (connected) nextPerson();
+        }
+
+        // --- report ---
+        function pickReport(r, el) {
+            reportReason = r;
+            document.querySelectorAll('.modal-opt').forEach(o => o.classList.remove('sel'));
+            el.classList.add('sel');
+        }
+
+        function closeReport() {
+            document.getElementById('reportModal').classList.remove('on');
+            reportReason = null;
+            document.querySelectorAll('.modal-opt').forEach(o => o.classList.remove('sel'));
+        }
+
+        async function sendReport() {
+            if (!reportReason) { alert('Pick a reason'); return; }
+            try {
+                await fetch(API_URL + '/api/report', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + token
+                    },
+                    body: JSON.stringify({ reason: reportReason, roomId: room })
+                });
+            } catch (e) { /* api might be down */ }
+            closeReport();
+            addSys('Reported. Skipping...');
+            setTimeout(() => nextPerson(), 600);
+        }
+
+        // --- misc ---
+        function toggleChat() {
+            const panel = document.getElementById('chatPanel');
+            panel.classList.toggle('open');
+        }
+
+        window.addEventListener('beforeunload', () => {
+            cleanConn();
+            if (localStream) localStream.getTracks().forEach(t => t.stop());
+        });
+    </script>
+</body>
+</html>
